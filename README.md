@@ -15,10 +15,10 @@ It never blocks a tool call and never changes approvals. If anything goes wrong 
 
 ## Install
 
-Requires Node.js 22 or newer and Git. No dependencies.
+Requires Node.js 22 or newer and Git on macOS or Linux. No npm dependencies.
 
 ```sh
-git clone https://github.com/<owner>/agent-collision-guard.git
+git clone https://github.com/enricobachmann87/agent-collision-guard.git
 cd agent-collision-guard
 node guard.mjs install claude   # writes ~/.claude/settings.json (or $CLAUDE_CONFIG_DIR)
 node guard.mjs install codex    # writes ~/.codex/hooks.json (or $CODEX_HOME)
@@ -32,12 +32,12 @@ Codex needs hooks enabled (`[features] hooks = true` in `config.toml`) and asks 
 
 - `Edit`, `Write`, `MultiEdit`, `NotebookEdit` (Claude Code) and `apply_patch` (Codex): the file paths being changed.
 - `Bash`: the working directory (including a leading `cd` or `git -C`). Read-only commands register presence silently; Git writes (`commit`, `checkout`, `reset`, `rebase`, …), redirects and file commands (`rm`, `mv`, `sed -i`, …) can trigger a note. Shell input is matched against a small pattern set, never evaluated.
-- Each session warns at most once per other session and level, and escalates once from "same checkout" to "same file".
-- `SessionEnd` removes the session's records. Records of crashed sessions expire after 30 minutes.
+- Repeated warnings for the same session pair and checkout are suppressed for 30 minutes. A same-file warning can still follow a checkout warning.
+- `SessionEnd` removes the session's records. After 30 minutes the guard ignores inactive records. Later runs can remove stale files after 24 hours.
 
 ## Privacy
 
-State lives in `~/.agent-collision-guard` (override with `ACG_STATE_DIR`), a directory with mode `0700`. Each record holds only SHA-256 hashes of the repository, checkout and file path, a timestamp and the host name (`codex` or `claude`). No file contents, commands, prompts or plain paths are stored, and nothing leaves the machine.
+State lives in `~/.agent-collision-guard` (override with `ACG_STATE_DIR`), a directory with mode `0700`. Each record holds only SHA-256 hashes of the repository, checkout and file path, a timestamp and the host name (`codex` or `claude`). No file contents, commands, prompts or plain paths are stored, and the guard makes no network requests. The warning becomes part of the agent’s context and may reach its model provider.
 
 ## Limits
 
