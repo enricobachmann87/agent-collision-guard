@@ -1,0 +1,9 @@
+{
+  "name": "agent-collision-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Git collision warnings for Codex and Claude Code",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test", "demo": "ACG_DEMO=1 node --test --test-name-pattern=demo test/guard.test.mjs" }
+}
